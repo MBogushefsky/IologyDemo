@@ -1,0 +1,7 @@
+# Auto-generated EF Core migration files: framework guarantees non-null MigrationBuilder.
+[*.cs]
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.S1192.severity = none
+dotnet_diagnostic.S125.severity = none
+dotnet_diagnostic.S1144.severity = none
+dotnet_diagnostic.CA1861.severity = none

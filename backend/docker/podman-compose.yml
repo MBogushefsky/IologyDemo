@@ -1,0 +1,46 @@
+name: iologydemo
+
+services:
+  db:
+    # Apple-Silicon-friendly. Same engine and SQL dialect as SQL Server.
+    # Swap to mcr.microsoft.com/mssql/server:2022-latest on x86_64 hosts.
+    image: mcr.microsoft.com/azure-sql-edge:latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "IologyDemo!Strong#Password1"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    # Azure SQL Edge ships without sqlcmd, so probe the TCP listener via bash's /dev/tcp.
+    # The api service's depends_on: condition: service_healthy relies on this probe.
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/1433' || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__Default: "Server=db,1433;Database=IologyDemo;User Id=sa;Password=IologyDemo!Strong#Password1;TrustServerCertificate=True;Encrypt=True"
+      Jwt__SigningKey: "REPLACE_ME_AT_LEAST_32_CHARACTERS_TO_RUN_LOCALLY"
+      Jwt__Issuer: "https://iology.local"
+      Jwt__Audience: "https://iology.local/api"
+      Jwt__AccessTokenLifetimeMinutes: "15"
+      Jwt__RefreshTokenLifetimeDays: "14"
+      Cors__AllowedOrigins__0: "http://localhost:4200"
+    ports:
+      - "8080:8080"
+
+volumes:
+  mssql_data: {}

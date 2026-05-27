@@ -1,0 +1,145 @@
+name: backend-ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  actions: read
+  security-events: write
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  CONFIGURATION: Release
+
+jobs:
+  build-and-test:
+    name: Build, test, scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/**/*.csproj', 'backend/Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore IologyDemo.sln
+
+      - name: Build (Release, warnings-as-errors)
+        run: dotnet build IologyDemo.sln --configuration ${{ env.CONFIGURATION }} --no-restore
+
+      - name: Vulnerable package scan
+        # Fail the build on any vulnerable transitive/direct dependency. NuGetAudit is enabled at
+        # restore time, but this is a final, explicit gate so CVEs cannot land via cache hits.
+        run: |
+          set -euo pipefail
+          report=$(dotnet list IologyDemo.sln package --vulnerable --include-transitive 2>&1)
+          echo "$report"
+          if echo "$report" | grep -qiE "has the following vulnerable packages|>"; then
+            if echo "$report" | grep -qE "Severity"; then
+              echo "::error::Vulnerable packages detected. See report above."
+              exit 1
+            fi
+          fi
+
+      - name: Unit tests (Domain)
+        run: >
+          dotnet test tests/IologyDemo.Domain.Tests
+          --configuration ${{ env.CONFIGURATION }}
+          --no-build
+          --logger "trx;LogFileName=domain-tests.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults
+
+      - name: Unit tests (Application)
+        run: >
+          dotnet test tests/IologyDemo.Application.Tests
+          --configuration ${{ env.CONFIGURATION }}
+          --no-build
+          --logger "trx;LogFileName=application-tests.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults
+
+      - name: Unit tests (Infrastructure)
+        run: >
+          dotnet test tests/IologyDemo.Infrastructure.Tests
+          --configuration ${{ env.CONFIGURATION }}
+          --no-build
+          --logger "trx;LogFileName=infrastructure-tests.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults
+
+      - name: Integration tests
+        run: >
+          dotnet test tests/IologyDemo.Api.IntegrationTests
+          --configuration ${{ env.CONFIGURATION }}
+          --no-build
+          --logger "trx;LogFileName=integration-tests.trx"
+          --results-directory ./TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: backend/TestResults
+
+      - name: Validate Dockerfile
+        run: docker build -f docker/Dockerfile -t iologydemo-api:ci .
+
+  codeql:
+    name: CodeQL (C#)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - name: Initialise CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: csharp
+          queries: security-and-quality
+
+      - name: Build for CodeQL
+        run: dotnet build backend/IologyDemo.sln --configuration Release
+
+      - name: Run CodeQL analysis
+        uses: github/codeql-action/analyze@v3

@@ -1,0 +1,125 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,csx}]
+indent_size = 4
+max_line_length = 140
+
+[*.{json,yml,yaml,xml,csproj,props,targets,sln}]
+indent_size = 2
+
+[*.cs]
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+csharp_using_directive_placement = outside_namespace:warning
+
+csharp_style_var_for_built_in_types = false:warning
+csharp_style_var_when_type_is_apparent = true:warning
+csharp_style_var_elsewhere = false:warning
+
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_constructors = false:silent
+csharp_style_expression_bodied_operators = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = true:warning
+csharp_style_expression_bodied_indexers = true:warning
+csharp_style_expression_bodied_accessors = true:warning
+
+csharp_style_pattern_matching_over_is_with_cast_check = true:warning
+csharp_style_pattern_matching_over_as_with_null_check = true:warning
+csharp_style_prefer_switch_expression = true:suggestion
+csharp_style_prefer_pattern_matching = true:suggestion
+
+csharp_style_throw_expression = true:suggestion
+csharp_style_conditional_delegate_call = true:warning
+
+dotnet_style_require_accessibility_modifiers = always:warning
+dotnet_style_readonly_field = true:warning
+
+dotnet_naming_rule.async_methods_must_end_in_async.severity = warning
+dotnet_naming_rule.async_methods_must_end_in_async.symbols = async_methods
+dotnet_naming_rule.async_methods_must_end_in_async.style = end_in_async
+dotnet_naming_symbols.async_methods.applicable_kinds = method
+dotnet_naming_symbols.async_methods.required_modifiers = async
+dotnet_naming_style.end_in_async.required_suffix = Async
+dotnet_naming_style.end_in_async.capitalization = pascal_case
+
+dotnet_naming_rule.private_fields_camel_underscore.severity = warning
+dotnet_naming_rule.private_fields_camel_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_camel_underscore.style = underscore_camel_case
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+
+dotnet_diagnostic.CA1062.severity = warning
+dotnet_diagnostic.CA1822.severity = warning
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CA1848.severity = suggestion
+
+# IDE0005 (remove unused usings) requires GenerateDocumentationFile=true to run on build,
+# which produces XML doc files we don't need. Keep as IDE-only suggestion.
+dotnet_diagnostic.IDE0005.severity = suggestion
+
+dotnet_diagnostic.IDE0058.severity = none
+dotnet_diagnostic.IDE0290.severity = suggestion
+dotnet_diagnostic.IDE0270.severity = suggestion
+
+# CA1716: "Error" type name conflicts with a reserved keyword in some CLS languages.
+# Suppressed because "Error" is the canonical DDD/Result-pattern name; CLS compliance
+# is not a goal for an internal API.
+dotnet_diagnostic.CA1716.severity = none
+
+# S4035: Seal class or implement IEqualityComparer<T>. Entity and ValueObject are
+# intentionally inheritable base types; equality is by subtype identity / value components.
+dotnet_diagnostic.S4035.severity = none
+
+# CA1000: Do not declare static members on generic types. Result<T>.Success / Failure are
+# the canonical Result-pattern constructors; consumers expect the static-factory style.
+dotnet_diagnostic.CA1000.severity = none
+
+# S1144: Sonar flags EF Core's required parameterless ctors as "unused". Suppress globally
+# because EF materialization needs them and they are not removable.
+dotnet_diagnostic.S1144.severity = none
+
+# S4136: Method overloads should be adjacent. Triggers on private EF ctors at end of class.
+# Demoted because grouping by visibility (private last) is a more useful layout for entities.
+dotnet_diagnostic.S4136.severity = suggestion
+
+# S2139: "Log and rethrow" — diagnostic logging behaviors deliberately observe and rethrow.
+# Rule is a false positive for cross-cutting MediatR/middleware pipelines.
+dotnet_diagnostic.S2139.severity = none
+
+# CA1873: Use ILogger IsEnabled-guarded structured-logging args. We accept the (tiny) cost
+# of name lookups in low-volume application-level handlers in exchange for readable code.
+dotnet_diagnostic.CA1873.severity = suggestion
+
+# IDE0007 (use var) / IDE0008 (use explicit type) — keep as suggestion. Per-file style preferences
+# vary across DDD/Domain (explicit) and Application (var for readability with long generic types).
+dotnet_diagnostic.IDE0007.severity = suggestion
+dotnet_diagnostic.IDE0008.severity = suggestion
+
+# Test files use Method_Scenario_Expectation naming — universal xUnit convention.
+# Also relax var rules: tests instantiate Action lambdas and similar that don't carry obvious type info.
+[tests/**/*.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.IDE0007.severity = suggestion
+dotnet_diagnostic.IDE0008.severity = suggestion
+
+# Auto-generated EF Core migrations: relax null-checks on framework-supplied builders.
+[*Migrations*.cs]
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.S1192.severity = none
+dotnet_diagnostic.S125.severity = none
+
+[*InitialCreate*.cs]
+dotnet_diagnostic.CA1062.severity = none
+
+[*AppDbContextModelSnapshot*.cs]
+dotnet_diagnostic.CA1062.severity = none

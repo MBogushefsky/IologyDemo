@@ -1,0 +1,46 @@
+# Build output
+bin/
+obj/
+out/
+publish/
+*.pdb
+*.dll
+*.exe
+
+# IDE / tooling
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+
+# Test output
+TestResults/
+coverage/
+*.coverage
+*.coverlet.xml
+*.opencover.xml
+
+# Logs
+logs/
+*.log
+
+# Environment-specific
+appsettings.*.local.json
+*.env
+*.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Packages
+*.nupkg
+*.snupkg
+.nuget/
+
+# Tooling state
+.dotnet/
+node_modules/

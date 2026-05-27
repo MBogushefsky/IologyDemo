@@ -1,0 +1,44 @@
+# Build outputs — large and rebuilt inside the image anyway.
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# IDE / OS noise.
+**/.vs/
+**/.vscode/
+**/.idea/
+**/.DS_Store
+**/Thumbs.db
+
+# Test artifacts and coverage reports.
+**/TestResults/
+**/coverage/
+**/*.coverage
+**/*.coveragexml
+
+# Local configs that must never make it into an image.
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/appsettings.*.local.json
+**/secrets.json
+**/.env
+**/.env.*
+**/*.user
+
+# Git metadata — pulled out by deploy pipelines, not the image.
+.git/
+.gitignore
+.gitattributes
+
+# Container artifacts of other projects.
+**/Dockerfile.local
+**/podman-compose.override.yml
+**/docker-compose.override.yml
+
+# Docs and tooling that don't belong in the runtime image.
+**/README.md
+**/CHANGELOG.md
+**/LICENSE
+**/*.md
+docker/podman-compose.yml

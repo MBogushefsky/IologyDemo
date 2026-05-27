@@ -1,0 +1,37 @@
+# Build output
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# IDE / tooling
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Test output
+**/TestResults/
+**/coverage/
+*.coverage
+*.coverlet.xml
+*.opencover.xml
+
+# Logs
+**/logs/
+*.log
+
+# Environment / secrets
+*.env
+*.env.local
+appsettings.*.local.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node (for future Angular workspace)
+**/node_modules/
+**/dist/
+.angular/
